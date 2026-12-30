@@ -1,0 +1,22 @@
+{
+  "name": "airball-mcp",
+  "version": "1.0.0",
+  "description": "Ask an AI about the NBA schedule: rest, travel, back-to-backs, player minutes, injuries and win chances",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node tools/page.js && node server.js",
+    "test": "node --test test/*.test.js",
+    "check": "node tools/check-live.js",
+    "follow-app": "node tools/follow-app.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "mcp-handler": "^2.6.0",
+    "zod": "^4.6.7"
+  }
+}

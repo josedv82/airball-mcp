@@ -1,0 +1,110 @@
+[
+ [
+  "Density",
+  "Schedule hardness per game, 0 to 100. Higher is harder. Built from rest, back-to-backs, home or away, travel and time zones, then rescaled across all team-games in the season. A typical game is about 38, and about one game in fourteen reaches 80."
+ ],
+ [
+  "Seven-game density",
+  "The average density over the last seven games (or the window you choose, 1 to 31). Before a full window exists there is no line."
+ ],
+ [
+  "Back-to-back",
+  "A game the day after the previous game, with no rest day between. B2B where space is short."
+ ],
+ [
+  "Tired and fresh",
+  "Tired: the team played the day before, so this is the second night of a back-to-back. Fresh: the team had at least one day off before the game. We only look at the calendar, not at how anyone feels. It matters most when only one of the two teams is tired."
+ ],
+ [
+  "Schedule luck",
+  "Nights as the only fresh team against nights as the only tired team, turned into points: 2.7 for a back-to-back that is also a third game in four days, 2.0 for any other. A plus means the schedule helped. About 30 points over a season is one win."
+ ],
+ [
+  "Just back",
+  "A regular (15 minutes a game or more) who missed up to a week with an injury in the last four weeks and is playing again. Illness, rest and injury management do not count. A fact from the injury report and the box scores, not a prediction."
+ ],
+ [
+  "3 in 4",
+  "The third game within a four-day span. A game can be both 3 in 4 and a back-to-back."
+ ],
+ [
+  "Two or more days less rest",
+  "Games where the opponent had at least two more rest days than this team."
+ ],
+ [
+  "Difficulty",
+  "How hard one game is for one team, base 50. Opponent strength and form, rest difference, home or away, travel, density profile, altitude, and who is out when listings are counted. Out and Doubtful count as a whole player, Questionable as half a player. Not a win probability."
+ ],
+ [
+  "Win chance",
+  "The model's estimate that this team wins, from 1 to 99%. Only for each team's next game, because form, strength and injuries change after every game. It uses team strength, who is out and the schedule, and is worked out again seven times a day. Changing Weights does not change it."
+ ],
+ [
+  "SHAP contribution",
+  "How far one factor pushed this prediction. Under Biggest factors on Game, right helps the home team and left helps the away team; longer means it mattered more. Select an arrow to see its SHAP number. It shows what the model leaned on, not proof that the factor caused the result."
+ ],
+ [
+  "Step by step",
+  "The route of the model to its win chance, from left to right. Above the middle line your team is the favourite, below it the opponent. Every game starts from two equal teams. Four big questions follow: how strong the teams are, how good the available players are, their scoring margins and who played yesterday. Then the model corrects itself in 250 small steps. The app adds up the steps with the same topic and shows the biggest first. The line ends at the win chance on the card."
+ ],
+ [
+  "Player score",
+  "A player's impact on winning, from his box scores and from how his team did when he played, this season and last. 75 is an average player and 99 is the top. The light end of the ring is the likely range: the score again with other samples of past games. Box scores miss most of what a player does on defence, so good defenders can score too low."
+ ],
+ [
+  "What if",
+  "The win chance again with other minutes for the players. When a player plays less, his teammates share his minutes. The likely range comes from working out the player scores and the model again with other samples of past games. It is an estimate for one game, and it does not know what rest does for the next ones."
+ ],
+ [
+  "Injury history",
+  "From the NBA's official report: short injuries (a week or less) in the last four weeks, and long ones this season and last. Across the league, players with more of them get injured more often. It does not say what will happen to one player."
+ ],
+ [
+  "Next stretch",
+  "Any 3 to 31 days of one team's schedule, compared with the other 29 teams over the same dates. The NBA Cup final counts as a game here."
+ ],
+ [
+  "Pinch point",
+  "A game with at least one of these: two or more fewer rest days than the opponent, a back-to-back, third game in four days, fourth game in six days, away at 1,500 m or higher, two or more time zones east, a trip of 2,500 km or more, or an earliest sleep between 02:00 and 05:59."
+ ],
+ [
+  "Sleep from",
+  "An estimate of the earliest realistic sleep after a game: 2.5 hours of game, one hour afterwards, then a flight straight to the next city at 750 km/h plus 45 minutes on the ground. Shown in the time of the city where they sleep. Not a record of when anyone slept."
+ ],
+ [
+  "Elo",
+  "Team strength from prior results only. 1500 is average; the home team gets a small edge in the update. The Elo in the Game comparison restarts at 1500 every season. The win-chance model carries its Elo over from last season, so the strength rating in its arrows differs, typically by about 80 points."
+ ],
+ [
+  "Player load",
+  "Exposure in one game, 0 to 100: minutes played multiplied by a rest factor, divided by 240 and multiplied by 100, capped at 100. The rest is the player's own rest days before the game, not the team's: no rest day (back-to-back) counts 5, one day 4, two days 3.5, three days 2, four days 1.5, five or more days 1. So 36 minutes on a back-to-back scores 75, and the same 36 minutes after two rest days scores 52.5. A score of 100 means 48 minutes with no rest day. Travel, time zones and injuries do not enter it. Exposure, not risk."
+ ],
+ [
+  "Usual week",
+  "The minutes of the four weeks before the last seven days, divided by four. The last seven days end at the team's last game, so a player who is out shows no minutes. It is exposure, not risk."
+ ],
+ [
+  "Injury report",
+  "The NBA's official report. For every game the app takes the last version before tip-off, the one that says who really played. Out means out. Doubtful and Questionable players can still play. Until a team has sent its report for a game, the app shows the list of its last game and says so. Players with the G League team are only counted. No injury-risk probability anywhere in this app."
+ ],
+ [
+  "NBA Cup final",
+  "The Cup final does not count in the 82-game totals, rankings, Elo or form, but it is a real game, so rest, travel and density count it. Earlier Cup games count as regular-season games and are labelled Cup game."
+ ],
+ [
+  "Play-in",
+  "Play-in games do not count in the 82-game totals, rankings, Elo or form, but rest, travel and density count them, so a team that came through the play-in does not look rested before its playoff opener."
+ ],
+ [
+  "Travel",
+  "Venue to venue distance into the game, not the actual flight routing. Trips east and west count games where the time zone shifted that way."
+ ],
+ [
+  "Altitude",
+  "Venue elevation in metres. Denver, at about 1,600 m, is the only regular venue above 1,500 m."
+ ],
+ [
+  "Weights",
+  "How much each factor counts towards density. Presets are Default, Classic, Travel-heavy and Rest-heavy. The default follows nine seasons of results: a back-to-back counts most, a trip east more than a trip west, and distance alone very little. Classic counts travel more and rest less; quick sliders move whole groups; fine-tune has all 25 settings. Changing weights rescales every game, so figures are not comparable across settings."
+ ]
+]
