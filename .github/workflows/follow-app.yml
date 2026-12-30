@@ -1,0 +1,26 @@
+name: Follow the density app
+# Once a day: if the formulas of NBA Schedule Density changed, copy them here
+# and test them. Vercel then puts the new version online by itself.
+on:
+  schedule:
+    - cron: "40 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  follow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node tools/follow-app.js
+      - run: npm test
+      - run: |
+          git config user.name "airball-mcp"
+          git config user.email "actions@users.noreply.github.com"
+          git add vendor
+          git diff --cached --quiet || (git commit -m "Same formulas as the density app" && git push)
