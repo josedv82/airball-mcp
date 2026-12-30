@@ -40,7 +40,16 @@ test("the travel tables say the same as nba_travel() and nba_player_travel()", a
   assert.deepEqual([miami.route, miami.distance_km, miami.distance_miles, miami.flight_hours, miami.direction, miami.rest_days, miami.hours_since_last_tip_off, miami.km_last_7_days, miami.km_last_14_days, miami.rest_advantage_hours, miami.altitude_change_m], ["Dallas - Miami", 1788, 1111, 2.02, "east", 1, 47.5, 3882, 7059, 22, -129]);
   assert.deepEqual([atlanta.tip_off_there, atlanta.route, atlanta.distance_miles, atlanta.flight_hours, atlanta.travel_advantage_km, atlanta.games_next_14_days], ["19:00", "Chicago - Atlanta", 589, 1.07, 465, 8]);
   const p = await call("player_travel_details", { player: "Jokic", days: 14 });
-  assert.equal(p.totals.played + (p.totals.did_not_play || 0) + (p.totals.to_come || 0) + (p.totals.result_not_in_yet || 0), p.totals.team_games);
+  assert.equal(p.totals.played + (p.totals.did_not_play || 0) + (p.totals.to_come || 0) + (p.totals.not_in_yet || 0), p.totals.team_games);
+});
+test("a finished game without its box score is not called rest", async () => {
+  const key = "app/logs-DEN.json", s = await L.season(), last = s.byTeam.DEN.filter(L.played).at(-1).game_date_local, l = await L.logs("DEN"), cut = l.filter((x) => x.game_date < last);
+  assert.ok(saved[key]);
+  assert.deepEqual(L.noBoxYet(s, "DEN", l), []);
+  assert.deepEqual(L.noBoxYet(s, "DEN", cut), [last]);
+  const his = cut.filter((x) => x.player === "Nikola Jokić"), w = L.weekOf(s, "DEN", his, cut);
+  assert.equal(w.end, his.at(-1)._ms);                       /* the seven days end at the last game with minutes */
+  assert.match(L.waiting(w.wait), /not in yet/);
 });
 test("a win chance only for the next game and games already played", async () => {
   await assert.rejects(call("win_chance", { team: "DET", date: "2027-01-08" }), /only for each team's next game/);
