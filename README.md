@@ -1,14 +1,13 @@
 # airball MCP
 
 Ask an AI about the NBA schedule: rest, back-to-backs, travel, player minutes, injuries,
-box scores and win chances. It has 36 tools, and the numbers are the same as in
-[NBA Schedule Density](https://josedv82.github.io/NBA-Game-Density-App/web/).
+box scores and win chances.
 
 ## Connect it
 
 The address is `https://airball-mcp.vercel.app/mcp`. There is no login.
 
-**Claude:** open Customize, then Connectors, press Add custom connector and paste the address.
+**Claude:** open Customize, then Connectors, press Add custom connector and paste the address. Note that instructions and steps may change on each AI providers platform. Check the instructions on their website.
 
 **Claude Code:**
 
@@ -31,6 +30,8 @@ Other AI apps that work with MCP servers can use the same address.
 | How do the Pistons do on back-to-backs? | `rest_and_results` |
 | Is Denver's schedule harder than last year's? | `this_season_against_last` |
 | Compare the schedules of Boston and New York | `compare_teams` |
+
+And many more questions
 
 ### Travel in detail
 
