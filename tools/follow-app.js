@@ -2,7 +2,7 @@
    always give the same numbers.   node tools/follow-app.js [path to a local app.js] */
 import fs from "node:fs";
 
-const FROM = "https://raw.githubusercontent.com/josedv82/NBA-Game-Density-App/main/web/app.js";
+const FROM = "https://raw.githubusercontent.com/josedv82/NBA-Game-Density-App/master/web/app.js";
 const at = (f) => new URL("../vendor/" + f, import.meta.url);
 const local = process.argv[2];
 let code;
