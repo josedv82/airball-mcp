@@ -896,6 +896,35 @@ function pinchPoints(rows, from, days) {
   });
   return out;
 }
+function pinchEsc(s) { return String(s == null ? "" : s)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;"); }
+/* One visual row per pinch point: label, this game's value, and a bar
+   against the threshold that makes it a pinch point. */
+function pinchRowHtml(x, r) {
+  var opp = r.opponent, v = x.value;
+  var rows = {
+    less_rest: ["Less rest than " + opp, v + " fewer rest days (pinch at 2)"],
+    b2b: ["Back-to-back", "Second night in a row"],
+    three_in_four: ["Third game in four days", "3 games in 4 days"],
+    four_in_six: ["Fourth game in six days", "4 games in 6 days"],
+    altitude: ["Altitude", Math.round(v).toLocaleString("en-GB") + " m (pinch at 1,500 m)"],
+    east: ["Time zones east", v + " zones east (pinch at 2)"],
+    long_trip: ["Long trip in", Math.round(v).toLocaleString("en-GB") + " km (pinch at 2,500 km)"],
+    late_sleep: ["Late earliest sleep", "About " + v]
+  };
+  var d = rows[x.type]; if (!d) return "";
+  return '<div class="pinch-row"><div class="pinch-row-head"><strong>' + pinchEsc(d[0]) +
+    '</strong><span>' + pinchEsc(d[1]) + "</span></div></div>";
+}
+function pinchModalHtml(p, header) {
+  var r = p.row, n = p.why.length;
+  return '<h2 class="modal-title">' + n + (n === 1 ? " pinch point" : " pinch points") +
+    "</h2><p class=\"muted\">" + pinchEsc(header || (r.game_date_local + ", " +
+    (r.is_home ? "vs " : "at ") + r.opponent)) +
+    ".</p>" +
+    p.why.map(function (x) { return pinchRowHtml(x, r); }).join("");
+}
 /* The next run of two or more games away from base, today onwards. */
 function nextRoadTrip(rows, todayMs) {
   var run = [];
@@ -1714,7 +1743,7 @@ if (typeof module !== "undefined" && module.exports) {
     quickGroupForKey, inverseQuickWeight, compareHarder,
     EXAMPLE_GAMES, exampleScores, weightsSentence, densityParts, densitySpread, EVIDENCE,
     addDays, seasonForDate, awayFromBase, stretchRows, stretchSummary, stretchLeague,
-    sleepEstimate, pinchPoints, nextRoadTrip, stretchVerdict,
+    sleepEstimate, pinchPoints, pinchModalHtml, nextRoadTrip, stretchVerdict,
     indexPredictions, predictionFor, winPct, winAllowed, factorValue, forceRows, gameGroups,
     COMPARE_LEVEL, plainFactor, mainFactors, walkSteps, roundPair, stepWords, askedWords,
     moveWords, stepCorrections, stepTopic, pointsWords, moveWord, winStory, treesSum, readPlayer, lineupStrength, whatIfValues, whatIfChance, ringArc,
@@ -3135,6 +3164,7 @@ function openAbout() {
     '<li><a href="https://github.com/josedv82/NBA-Game-Density-App" target="_blank" rel="noopener">NBA Schedule Density</a> — this app.</li>' +
     '<li><a href="https://github.com/josedv82/NBA_Schedule_XGBoost_Classifier" target="_blank" rel="noopener">NBA Schedule XGBoost Classifier</a> — the win-chance model behind the Game card and League, Model.</li>' +
     '<li><a href="https://josedv82.github.io/nba_schedule_meta_display/" target="_blank" rel="noopener">Schedule Density for Meta Ray-Ban Display</a> — the glasses version (<a href="https://github.com/josedv82/nba_schedule_meta_display" target="_blank" rel="noopener">code</a>).</li>' +
+    '<li><a href="https://airball-mcp.vercel.app/" target="_blank" rel="noopener">airball-mcp</a> — ask Claude or another AI questions about the NBA schedule and get answers from the same numbers as this app (<a href="https://github.com/josedv82/airball-mcp" target="_blank" rel="noopener">code</a>).</li>' +
     "</ul>" +
     '<p><a href="https://x.com/the_hidden_game" target="_blank" rel="noopener">Jose Fernandez on X</a></p>',
     "About");
@@ -3445,6 +3475,18 @@ function errorHtml(msg) {
     "<p>" + esc(msg) + '</p><button type="button" class="btn" id="retry-load">Try again</button></div>';
 }
 function bindCommon(root) {
+  root.querySelectorAll("[data-pinch]").forEach(function (b) {
+    b.addEventListener("click", function (e) {
+      e.stopPropagation(); e.preventDefault();
+      openPinch(b.getAttribute("data-pinch"));
+    });
+    b.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.stopPropagation(); e.preventDefault();
+        openPinch(b.getAttribute("data-pinch"));
+      }
+    });
+  });
   root.querySelectorAll("[data-open-game]").forEach(function (b) {
     b.addEventListener("click", function () {
       openGame(state.team, b.getAttribute("data-open-game"));
@@ -3537,6 +3579,12 @@ function setStretch(from, days) {
   if (days) state.days = Math.min(31, Math.max(3, days));
   syncURL(true); renderScreen();
 }
+function openPinch(iso) {
+  var rows = teamRows(state.team);
+  var p = pinchPoints(rows, iso, 1)[0];
+  if (p) openModal(pinchModalHtml(p, fmtDate(p.row.game_date_local) + ", " +
+    (p.row.is_home ? "vs " : "at ") + shortName(p.row.opponent)), "Pinch points");
+}
 function pinchText(x, r) {
   var opp = shortName(r.opponent), v = x.value;
   return { less_rest: v + " fewer rest days than " + opp,
@@ -3575,7 +3623,11 @@ function stretchDaysHtml(rows, from, days, pinched) {
     var km = r.travel_distance_km;
     h += withNightTag(r, '<button type="button" class="day day-game' + today + '" data-open-game="' + iso +
       '" style="background:' + tileColor(r.index) + '"><small>' + fmtDate(iso) +
-      (pinched[iso] ? '<i class="pinch-dot" title="Pinch point"></i><span class="sr-only">, pinch point</span>' : "") +
+      (pinched[iso] ? '<span class="pinch-badge" role="button" tabindex="0" data-pinch="' + iso +
+        '" title="' + pinched[iso] + (pinched[iso] === 1 ? " pinch point" : " pinch points") +
+        ' — tap for detail" aria-label="' + pinched[iso] +
+        (pinched[iso] === 1 ? " pinch point" : " pinch points") + ', show detail">' +
+        pinched[iso] + "</span>" : "") +
       "</small><span>" + (r.is_home ? "vs " : "at ") + esc(shortName(r.opponent)) + "</span>" +
       "<strong>" + r.index + "</strong>" +
       "<small>" + (r.restDays == null ? "Opener"
@@ -3650,7 +3702,7 @@ function stretchHtml(rows) {
   var from = state.from, days = state.days, byTeam = state.computed.byTeam;
   var sum = stretchSummary(rows, from, days);
   var pinch = pinchPoints(rows, from, days), pinched = {};
-  pinch.forEach(function (p) { pinched[p.row.game_date_local] = 1; });
+  pinch.forEach(function (p) { pinched[p.row.game_date_local] = p.why.length; });
   var trip = nextRoadTrip(rows, parseDate(todayIso()));
   var onTrip = trip && trip.from === from && trip.days === days;
 
@@ -3665,7 +3717,7 @@ function stretchHtml(rows) {
 
   h += '<section class="card"><div class="block-head"><h3>Day by day, ' +
     fmtDate(from).replace(/^\w+ /, "") + " to " + fmtDate(sum.to).replace(/^\w+ /, "") + "</h3>" +
-    '<p class="chart-key"><span><i class="pinch-dot"></i>Pinch point</span>' +
+    '<p class="chart-key"><span><span class="pinch-badge pinch-badge-key">3</span>Number is pinch points affecting the game — tap it for detail</span>' +
     "<span>Colour is density, red is harder</span></p></div>" +
     stretchDaysHtml(rows, from, days, pinched) + "</section>";
 
