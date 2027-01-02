@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" width="100%" alt="airball MCP. Ask an AI about the NBA schedule: rest, travel, minutes, injuries and win chances. The map shows a Boston Celtics road trip from January 2027.">
+  <img src="assets/banner.svg" width="100%" alt="airball MCP. Ask an AI about the NBA schedule: rest, travel, minutes, injuries and win chances. In the picture, someone asks in a chat how hard Boston's road trip out west is, and the AI answers with the density of its five games in January 2027.">
 </p>
 
 <p align="center">
@@ -148,10 +148,9 @@ These are examples, one for each of the 36 tools. Ask in your own words: the AI 
 
 *What if Jokić sits out the next game?*
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/what-if-dark.svg">
-  <img src="assets/what-if-light.svg" width="760" alt="Denver's win chance at Minnesota falls from 56% to 36% if Jokić sits out, likely between 33% and 38%.">
-</picture>
+<p>
+  <img src="assets/what-if.svg" width="816" alt="Denver's win chance at Minnesota falls from 56% to 36% if Jokić sits out, likely between 33% and 38%.">
+</p>
 
 The chart was drawn from this answer. The server sends the numbers, and the AI puts them into words.
 
